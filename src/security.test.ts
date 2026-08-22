@@ -1222,4 +1222,45 @@ describe('Security Vulnerabilities', () => {
       );
     });
   });
+
+  describe('ha-device-table-card data-processor memory bounding and type safety', () => {
+    it('should safely handle non-string filter options and column parameters without crashing', async () => {
+      const mockHass = {
+        states: {
+          'sensor.test_battery': {
+            entity_id: 'sensor.test_battery',
+            state: '90',
+            attributes: { device_class: 'battery' },
+          },
+        },
+        callWS: async () => [],
+        connection: { subscribeEvents: () => Promise.resolve(() => {}) },
+      };
+
+      const malformedConfig = {
+        type: 'custom:ha-device-table-card',
+        filter: {
+          manufacturer: 12345, // Non-string manufacturer
+          area: true, // Non-string area
+          integration: ['zha'], // Non-string integration
+          anchor_entity_class: { invalid: true }, // Non-string anchor_entity_class
+        },
+        columns: [
+          {
+            type: 'entity',
+            device_class: 999, // Non-string device_class
+            suffix: 888, // Non-string suffix
+            label: null,
+          },
+        ],
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+
+      expect(() => el.setConfig(malformedConfig as any)).to.not.throw();
+      await el.updateComplete;
+    });
+  });
 });

@@ -46,12 +46,17 @@ function cacheDeviceEvaluation(
   isStaticFilter = false,
 ): void {
   if (!deviceEntitiesRaw) return;
+  if (deviceCache.size >= 2000) {
+    deviceCache.clear();
+  }
   let entityStates: Record<string, any> | undefined = undefined;
   if (!isStaticFilter) {
     entityStates = Object.create(null);
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      entityStates![ent.entity_id] = states[ent.entity_id];
+      if (ent && typeof ent.entity_id === 'string') {
+        entityStates![ent.entity_id] = states[ent.entity_id];
+      }
     }
   }
   const nameByUser = typeof d?.name_by_user === 'string' ? d.name_by_user : undefined;
@@ -96,8 +101,9 @@ export function processDevices(
   const filter: any = {};
   if (config.filter && typeof config.filter === 'object') {
     for (const key of ['manufacturer', 'area', 'integration', 'anchor_entity_class']) {
-      if ((config.filter as any)[key] !== undefined) {
-        filter[key] = (config.filter as any)[key];
+      const val = (config.filter as any)[key];
+      if (typeof val === 'string') {
+        filter[key] = val;
       }
     }
   }
@@ -129,16 +135,17 @@ export function processDevices(
       const col = columns[i];
       const m: any = { col, key: `col_${i}` };
       if (col.type === 'entity') {
-        if (col.device_class) {
+        if (typeof col.device_class === 'string' && col.device_class) {
           m.resolveType = 'class';
           m.resolveKey = col.device_class;
-        } else if (col.suffix) {
+        } else if (typeof col.suffix === 'string' && col.suffix) {
           m.resolveType = 'suffix';
           m.resolveKey = `col_${i}`;
         }
         entityCols.push(m);
-        if (col.suffix) suffixCols.push(m);
-        if (col.device_class) requiredClasses.add(col.device_class);
+        if (typeof col.suffix === 'string' && col.suffix) suffixCols.push(m);
+        if (typeof col.device_class === 'string' && col.device_class)
+          requiredClasses.add(col.device_class);
       } else if (col.type === 'device') {
         const prop = col.prop;
         if (typeof prop === 'string' && FORBIDDEN_PROPS.has(prop)) {
@@ -374,7 +381,12 @@ export function processDevices(
       if (matchedSuffixesCount < suffixCols.length) {
         for (let k = 0; k < suffixCols.length; k++) {
           const { col, key } = suffixCols[k];
-          if (entitiesBySuffix[key] === undefined && ent.entity_id.endsWith(col.suffix!)) {
+          if (
+            entitiesBySuffix[key] === undefined &&
+            typeof ent.entity_id === 'string' &&
+            typeof col.suffix === 'string' &&
+            ent.entity_id.endsWith(col.suffix)
+          ) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
