@@ -512,9 +512,9 @@ export class DeviceTableCardEditor extends LitElement {
             aria-expanded=${this._columnsExpanded ? 'true' : 'false'}
             aria-controls="columns-section-content"
             title="${this._columnsExpanded ? 'Collapse' : 'Expand'} Table Columns section"
-            aria-label="${this._columnsExpanded ? 'Collapse' : 'Expand'} Table Columns section"
+            aria-label="${this._columnsExpanded ? 'Collapse' : 'Expand'} Table Columns section (${columns.length})"
           >
-            <span>Table Columns</span>
+            <span>Table Columns (${columns.length})</span>
             <svg
               class="expand-icon ${this._columnsExpanded ? 'expanded' : ''}"
               width="18"
@@ -883,6 +883,19 @@ export class DeviceTableCardEditor extends LitElement {
                                 + Add Rule
                               </button>
                             </div>
+                            ${
+                              !col.highlight || col.highlight.length === 0
+                                ? html`
+                                    <p
+                                      class="empty-rules-hint"
+                                      style="font-style: italic; font-size: 0.85em; color: var(--secondary-text-color, #727272); margin-bottom: 8px;"
+                                    >
+                                      No threshold rules configured. Click "+ Add Rule" to highlight
+                                      values based on conditions.
+                                    </p>
+                                  `
+                                : ''
+                            }
                             ${(col.highlight || []).map((hl, hlIndex) => {
                               const belowVal = hl.below !== undefined ? String(hl.below) : '';
                               const aboveVal = hl.above !== undefined ? String(hl.above) : '';
