@@ -535,6 +535,23 @@ describe('ha-device-table-card-editor', () => {
         'Add a Moisture column preset with dry moisture highlight (below 30%)',
       );
     });
+
+    it('renders column total count badge in header and empty threshold rules guidance hint', async () => {
+      const el = await fixture<DeviceTableCardEditor>(html`
+        <ha-device-table-card-editor .hass=${mockHass}></ha-device-table-card-editor>
+      `);
+      el.setConfig(config);
+      (el as any)._columnsExpanded = true;
+      (el as any)._expandedColumnIndex = 1; // Column index 1 is an entity column without highlights
+      await el.updateComplete;
+
+      const columnsHeader = el.shadowRoot?.querySelectorAll('.section-header')[1];
+      expect(columnsHeader?.textContent?.trim()).to.contain('Table Columns (2)');
+
+      const emptyRulesHint = el.shadowRoot?.querySelector('.empty-rules-hint');
+      expect(emptyRulesHint).to.exist;
+      expect(emptyRulesHint?.textContent?.trim()).to.contain('No threshold rules configured');
+    });
   });
 
   describe('numeric threshold input validation', () => {
