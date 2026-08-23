@@ -443,13 +443,17 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
             const cleanText = (titleSpan ? titleSpan.textContent : th.textContent || '').trim();
             if (cleanText) {
               let suffix = ' - click to sort ascending';
+              let sortAttr = 'none';
               if (th.classList.contains('dt-ordering-asc')) {
                 suffix = ' - sorted ascending, click to sort descending';
+                sortAttr = 'ascending';
               } else if (th.classList.contains('dt-ordering-desc')) {
                 suffix = ' - sorted descending, click to sort ascending';
+                sortAttr = 'descending';
               }
               th.setAttribute('title', cleanText + suffix);
               th.setAttribute('aria-label', cleanText + suffix);
+              th.setAttribute('aria-sort', sortAttr);
             }
           });
 
@@ -528,6 +532,8 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
                     searchInput.value = '';
                     this._dataTable.search('').draw();
                     updateClearBtn();
+                  } else {
+                    searchInput.blur();
                   }
                 }
               });
