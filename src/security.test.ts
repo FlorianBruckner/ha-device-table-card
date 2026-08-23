@@ -4,6 +4,7 @@ import { DeviceTableCard } from './device-table-card';
 import './ha-device-table-card-editor';
 import { sanitizeColor } from './security-utils';
 import { DeviceTableCardEditor } from './ha-device-table-card-editor';
+import { processDevices } from './data-processor';
 
 if (!customElements.get('ha-textfield')) {
   customElements.define('ha-textfield', class extends HTMLElement {});
@@ -173,8 +174,11 @@ describe('Security Vulnerabilities', () => {
       expect(sanitizeColor('element(#myid)')).to.equal('');
       expect(sanitizeColor('paint(my-painter)')).to.equal('');
       expect(sanitizeColor('cross-fade(20% url("a.png"), url("b.png"))')).to.equal('');
+      expect(sanitizeColor('canvas(myCanvas)')).to.equal('');
+      expect(sanitizeColor('src(https://example.com/font)')).to.equal('');
 
       // Allowed safe colors and color functions
+      expect(sanitizeColor('burlywood')).to.equal('burlywood');
       expect(sanitizeColor('red')).to.equal('red');
       expect(sanitizeColor('#ff0000')).to.equal('#ff0000');
       expect(sanitizeColor('rgb(255, 0, 0)')).to.equal('rgb(255, 0, 0)');
@@ -1169,6 +1173,64 @@ describe('Security Vulnerabilities', () => {
       // With the fix, these counts should be 0 (as listeners are guarded and already attached)
       expect(keydownListenerCount).to.equal(0);
       expect(clickListenerCount).to.equal(0);
+    });
+  });
+
+  describe('ha-device-table-card processDevices malformed entity registry safety', () => {
+    it('should handle null, non-object, and missing entity_id items in entity registry list gracefully', async () => {
+      const mockHass = {
+        states: {
+          'sensor.battery_1': {
+            entity_id: 'sensor.battery_1',
+            state: '80',
+            attributes: { device_class: 'battery' },
+            last_updated: new Date().toISOString(),
+          },
+        },
+      };
+
+      const config = {
+        type: 'custom:ha-device-table-card',
+        columns: [
+          {
+            type: 'entity',
+            device_class: 'battery',
+            label: 'Battery',
+          },
+        ],
+      };
+
+      const devices = [{ id: 'dev1', name: 'Device 1' }];
+
+      // Map with null, primitive, missing entity_id, and valid entity objects
+      const entitiesByDevice = new Map<string, any[]>([
+        [
+          'dev1',
+          [
+            null,
+            undefined,
+            'invalid-string-entity',
+            { device_id: 'dev1' }, // Missing entity_id
+            { entity_id: 12345, device_id: 'dev1' }, // Non-string entity_id
+            { entity_id: 'sensor.battery_1', device_id: 'dev1', device_class: 'battery' },
+          ],
+        ],
+      ]);
+
+      const areaLookup = Object.create(null);
+
+      expect(() => {
+        const result = processDevices(
+          mockHass,
+          config as any,
+          devices,
+          entitiesByDevice,
+          areaLookup,
+        );
+        expect(result).to.be.an('array');
+        expect(result.length).to.equal(1);
+        expect(result[0].col_0).to.equal('80');
+      }).to.not.throw();
     });
   });
 
