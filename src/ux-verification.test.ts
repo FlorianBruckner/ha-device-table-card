@@ -62,14 +62,17 @@ describe('ha-device-table-card UX', () => {
     // Column 2: Last Seen Meta
     expect(cells[2].title).to.contain('Last updated: ');
 
-    // Verify headers have descriptive title attribute matching their text and sorting state
+    // Verify headers have descriptive title attribute matching their text and sorting state as well as aria-sort
     const headers = el.shadowRoot?.querySelectorAll('table.dataTable thead th');
     expect(headers?.length).to.be.greaterThan(0);
     expect(headers![0].getAttribute('title')).to.equal(
       'Device - sorted ascending, click to sort descending',
     );
+    expect(headers![0].getAttribute('aria-sort')).to.equal('ascending');
     expect(headers![1].getAttribute('title')).to.equal('Battery - click to sort ascending');
+    expect(headers![1].getAttribute('aria-sort')).to.equal('none');
     expect(headers![2].getAttribute('title')).to.equal('Last Seen - click to sort ascending');
+    expect(headers![2].getAttribute('aria-sort')).to.equal('none');
   });
 
   it('has correct search accessibility attributes', async () => {
@@ -219,6 +222,11 @@ describe('ha-device-table-card UX', () => {
     expect(searchInput.value).to.equal('');
     expect(clearBtn.style.display).to.equal('none');
     expect(el.shadowRoot?.activeElement).to.equal(searchInput);
+
+    // Press Escape on empty search input should blur input
+    const escEvent = new KeyboardEvent('keydown', { key: 'Escape' });
+    searchInput.dispatchEvent(escEvent);
+    expect(el.shadowRoot?.activeElement).to.not.equal(searchInput);
   });
 
   it('focuses search input when / keyboard shortcut is pressed while hovering', async () => {
