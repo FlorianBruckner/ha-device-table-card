@@ -324,12 +324,18 @@ describe('ha-device-table-card-editor', () => {
     expect(selectType).to.exist;
     expect(labelType).to.exist;
     expect(labelType?.textContent?.trim()).to.equal('Type:');
+    expect(selectType?.getAttribute('title')).to.equal('Select column type for Device Name');
+    expect(selectType?.getAttribute('aria-label')).to.equal('Select column type for Device Name');
 
     const selectProp = el.shadowRoot?.querySelector('#select-prop-0');
     const labelProp = el.shadowRoot?.querySelector('label[for="select-prop-0"]');
     expect(selectProp).to.exist;
     expect(labelProp).to.exist;
     expect(labelProp?.textContent?.trim()).to.equal('Property:');
+    expect(selectProp?.getAttribute('title')).to.equal('Select device property for Device Name');
+    expect(selectProp?.getAttribute('aria-label')).to.equal(
+      'Select device property for Device Name',
+    );
 
     const presets = el.shadowRoot?.querySelectorAll('.preset-badge');
     expect(presets).to.exist;
