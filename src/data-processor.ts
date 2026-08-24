@@ -280,12 +280,13 @@ export function processDevices(
     }
 
     // 2. Area filter
+    let computedAreaName: string | undefined = undefined;
     if (filter.area) {
-      const areaName =
+      computedAreaName =
         dAreaId && typeof areaLookup[dAreaId] === 'string'
           ? areaLookup[dAreaId]
           : dAreaId || 'No Area';
-      if (areaName !== filter.area && dAreaId !== filter.area) {
+      if (computedAreaName !== filter.area && dAreaId !== filter.area) {
         cacheDeviceEvaluation(
           deviceCache,
           deviceId,
@@ -339,7 +340,10 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      const entId = ent ? ent.entity_id : undefined;
+      if (!entId || typeof entId !== 'string') continue;
+
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -379,7 +383,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
@@ -413,9 +417,11 @@ export function processDevices(
     const lastChanged = needsLastChanged && latestIso ? Date.parse(latestIso) : null;
 
     const areaName =
-      dAreaId && typeof areaLookup[dAreaId] === 'string'
-        ? areaLookup[dAreaId]
-        : dAreaId || 'No Area';
+      computedAreaName !== undefined
+        ? computedAreaName
+        : dAreaId && typeof areaLookup[dAreaId] === 'string'
+          ? areaLookup[dAreaId]
+          : dAreaId || 'No Area';
     const manufacturer = dManufacturer || 'Unknown';
     const integration = entPlatform || 'Unknown';
 
