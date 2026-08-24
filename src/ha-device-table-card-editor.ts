@@ -770,6 +770,8 @@ export class DeviceTableCardEditor extends LitElement {
                       id="select-type-${index}"
                       .value=${col.type}
                       @change=${(e: any) => this._updateColumnProperty(index, 'type', e.target.value)}
+                      title="Select column type for ${colName}"
+                      aria-label="Select column type for ${colName}"
                     >
                       <option value="device">Device Property</option>
                       <option value="entity">Entity State</option>
@@ -804,6 +806,8 @@ export class DeviceTableCardEditor extends LitElement {
                               .value=${col.prop || 'name'}
                               @change=${(e: any) =>
                                 this._updateColumnProperty(index, 'prop', e.target.value)}
+                              title="Select device property for ${colName}"
+                              aria-label="Select device property for ${colName}"
                             >
                               <option value="name">Name</option>
                               <option value="area">Area</option>
@@ -828,6 +832,8 @@ export class DeviceTableCardEditor extends LitElement {
                               .value=${col.prop || 'last_changed'}
                               @change=${(e: any) =>
                                 this._updateColumnProperty(index, 'prop', e.target.value)}
+                              title="Select meta property for ${colName}"
+                              aria-label="Select meta property for ${colName}"
                             >
                               <option value="last_changed">Last Seen / Last Changed</option>
                             </select>

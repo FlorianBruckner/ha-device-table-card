@@ -153,10 +153,12 @@ describe('ha-device-table-card UX', () => {
     // Column 0: Device Name
     expect(cells[0].tabIndex).to.equal(0);
     expect(cells[0].getAttribute('role')).to.equal('button');
+    expect(cells[0].getAttribute('aria-label')).to.equal('Navigate to Device 1 details');
 
     // Column 1: Battery Entity
     expect(cells[1].tabIndex).to.equal(0);
     expect(cells[1].getAttribute('role')).to.equal('button');
+    expect(cells[1].getAttribute('aria-label')).to.equal('View sensor.battery details');
   });
 
   it('shows tooltips for threshold highlights', async () => {
@@ -219,6 +221,17 @@ describe('ha-device-table-card UX', () => {
 
     // Click clear button
     clearBtn.click();
+    expect(searchInput.value).to.equal('');
+    expect(clearBtn.style.display).to.equal('none');
+    expect(el.shadowRoot?.activeElement).to.equal(searchInput);
+
+    // Escape key on search clear button clears input and restores focus
+    searchInput.value = 'Device 1';
+    searchInput.dispatchEvent(new Event('input'));
+    expect(clearBtn.style.display).to.equal('flex');
+
+    const escClearEvent = new KeyboardEvent('keydown', { key: 'Escape' });
+    clearBtn.dispatchEvent(escClearEvent);
     expect(searchInput.value).to.equal('');
     expect(clearBtn.style.display).to.equal('none');
     expect(el.shadowRoot?.activeElement).to.equal(searchInput);
