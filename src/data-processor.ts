@@ -258,8 +258,6 @@ export function processDevices(
       }
     }
 
-    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
-    const dName = typeof d.name === 'string' ? d.name : undefined;
     const dAreaId = typeof d.area_id === 'string' ? d.area_id : undefined;
     const dManufacturer = typeof d.manufacturer === 'string' ? d.manufacturer : undefined;
 
@@ -339,7 +337,10 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      if (!ent) continue;
+      const entId = ent.entity_id;
+      if (typeof entId !== 'string') continue;
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -355,7 +356,7 @@ export function processDevices(
             dClass = val;
           }
         }
-        if (dClass === undefined && ent && typeof ent === 'object') {
+        if (dClass === undefined && typeof ent === 'object') {
           const val = ent.device_class;
           if (typeof val === 'string') {
             dClass = val;
@@ -379,7 +380,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
@@ -411,6 +412,10 @@ export function processDevices(
     }
 
     const lastChanged = needsLastChanged && latestIso ? Date.parse(latestIso) : null;
+
+    // Performance Optimization: Defer device name extractions until after all filter and entity checks pass.
+    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
+    const dName = typeof d.name === 'string' ? d.name : undefined;
 
     const areaName =
       dAreaId && typeof areaLookup[dAreaId] === 'string'
