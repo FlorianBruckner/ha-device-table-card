@@ -822,6 +822,59 @@ describe('Security Vulnerabilities', () => {
       expect(span).to.exist;
       expect(span.textContent?.trim()).to.equal('-');
     });
+
+    it('should handle entity registry entries with null or non-string entity_id values safely', async () => {
+      const mockHass = {
+        states: {
+          'sensor.valid': {
+            entity_id: 'sensor.valid',
+            state: '85',
+            attributes: { device_class: 'battery' },
+            last_updated: new Date().toISOString(),
+          },
+        },
+        callWS: async (msg: any) => {
+          if (msg.type === 'config/device_registry/list') return [{ id: 'dev1', name: 'Device 1' }];
+          if (msg.type === 'config/entity_registry/list')
+            return [
+              null,
+              { device_id: 'dev1' }, // Missing entity_id
+              { entity_id: 12345, device_id: 'dev1' }, // Numeric entity_id
+              { entity_id: 'sensor.valid', device_id: 'dev1', device_class: 'battery' },
+            ];
+          if (msg.type === 'config/area_registry/list') return [];
+          return [];
+        },
+        connection: {
+          subscribeEvents: () => Promise.resolve(() => {}),
+        },
+      };
+
+      const config = {
+        type: 'custom:ha-device-table-card',
+        columns: [
+          {
+            type: 'entity',
+            device_class: 'battery',
+            label: 'Battery',
+          },
+        ],
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+      el.setConfig(config as any);
+      await el.updateComplete;
+
+      await (el as any)._fetchRegistries(true);
+      await el.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const span = el.shadowRoot?.querySelector('tbody td.cell-entity') as HTMLElement;
+      expect(span).to.exist;
+      expect(span.textContent?.trim()).to.equal('85');
+    });
   });
 
   describe('ha-device-table-card areaLookup prototype safety', () => {
