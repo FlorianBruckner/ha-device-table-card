@@ -55,9 +55,11 @@ describe('ha-device-table-card UX', () => {
 
     // Column 0: Device Name
     expect(cells[0].title).to.equal('Navigate to Device 1 details');
+    expect(cells[0].getAttribute('aria-label')).to.equal('Navigate to Device 1 details');
 
     // Column 1: Battery Entity
     expect(cells[1].title).to.equal('View sensor.battery details');
+    expect(cells[1].getAttribute('aria-label')).to.equal('View sensor.battery details');
 
     // Column 2: Last Seen Meta
     expect(cells[2].title).to.contain('Last updated: ');
