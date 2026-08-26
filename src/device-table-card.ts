@@ -744,7 +744,8 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
               }
 
               if (parsedRules.length > 0) {
-                const numericValue = parseFloat(data);
+                // Performance Optimization: Fast-path for numeric values to bypass string coercion and parseFloat overhead
+                const numericValue = typeof data === 'number' ? data : parseFloat(data);
                 if (!isNaN(numericValue)) {
                   for (let i = 0; i < parsedRules.length; i++) {
                     const rule = parsedRules[i];
