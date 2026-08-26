@@ -173,6 +173,8 @@ describe('Security Vulnerabilities', () => {
       expect(sanitizeColor('element(#myid)')).to.equal('');
       expect(sanitizeColor('paint(my-painter)')).to.equal('');
       expect(sanitizeColor('cross-fade(20% url("a.png"), url("b.png"))')).to.equal('');
+      expect(sanitizeColor('canvas(my-canvas)')).to.equal('');
+      expect(sanitizeColor('src("https://example.com/font.woff")')).to.equal('');
 
       // Allowed safe colors and color functions
       expect(sanitizeColor('red')).to.equal('red');
@@ -821,6 +823,44 @@ describe('Security Vulnerabilities', () => {
       const span = el.shadowRoot?.querySelector('tbody td.cell-entity') as HTMLElement;
       expect(span).to.exist;
       expect(span.textContent?.trim()).to.equal('-');
+    });
+
+    it('should handle entity registry items with missing or non-string entity_id safely', async () => {
+      const mockHass = {
+        states: {},
+        callWS: async (msg: any) => {
+          if (msg.type === 'config/device_registry/list') return [{ id: 'dev1', name: 'Device 1' }];
+          if (msg.type === 'config/entity_registry/list')
+            return [
+              null,
+              undefined,
+              'not-an-object',
+              { device_id: 'dev1', entity_id: 12345 }, // invalid entity_id type
+              { device_id: 'dev1' }, // missing entity_id
+            ];
+          if (msg.type === 'config/area_registry/list') return [];
+          return [];
+        },
+        connection: {
+          subscribeEvents: () => Promise.resolve(() => {}),
+        },
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+
+      el.setConfig({ type: 'custom:ha-device-table-card', columns: [] });
+      await el.updateComplete;
+
+      let threw = false;
+      try {
+        await (el as any)._fetchRegistries(true);
+      } catch {
+        threw = true;
+      }
+      expect(threw).to.be.false;
+      expect((el as any)._entitiesByDevice.get('dev1') || []).to.deep.equal([]);
     });
   });
 
