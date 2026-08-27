@@ -240,11 +240,13 @@ export function processDevices(
           continue;
         }
         let statesMatch = true;
+        // Performance Optimization: Cache local reference to entityStates record to avoid repeated property access on cached entry
+        const cachedEntityStates = cached.entityStates;
         for (let j = 0; j < deviceEntitiesRaw.length; j++) {
           const ent = deviceEntitiesRaw[j];
           const entId = ent.entity_id;
           const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
+          if (cachedEntityStates[entId] !== currentState) {
             statesMatch = false;
             break;
           }
@@ -339,7 +341,8 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      const entId = ent.entity_id;
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -379,7 +382,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (typeof entId === 'string' && entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
