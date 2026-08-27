@@ -609,7 +609,9 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           className: 'cell-device',
           createdCell: (td: HTMLElement, _cellData: any, rowData: any) => {
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            const titleText = `Navigate to ${rowData.name} details`;
+            td.title = titleText;
+            td.setAttribute('aria-label', titleText);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           },
@@ -622,7 +624,9 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           className: 'cell-device',
           createdCell: (td: HTMLElement, _cellData: any, rowData: any) => {
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            const titleText = `Navigate to ${rowData.name} details`;
+            td.title = titleText;
+            td.setAttribute('aria-label', titleText);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           },
@@ -689,13 +693,17 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
                   friendlyName = val;
                 }
               }
-              td.title = `View ${friendlyName || stateObj.entity_id} details`;
+              const titleText = `View ${friendlyName || stateObj.entity_id} details`;
+              td.title = titleText;
+              td.setAttribute('aria-label', titleText);
               td.tabIndex = 0;
               td.setAttribute('role', 'button');
             }
           } else if (col.type === 'device') {
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            const titleText = `Navigate to ${rowData.name} details`;
+            td.title = titleText;
+            td.setAttribute('aria-label', titleText);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           } else if (col.type === 'meta' && col.prop === 'last_changed') {
