@@ -173,6 +173,8 @@ describe('Security Vulnerabilities', () => {
       expect(sanitizeColor('element(#myid)')).to.equal('');
       expect(sanitizeColor('paint(my-painter)')).to.equal('');
       expect(sanitizeColor('cross-fade(20% url("a.png"), url("b.png"))')).to.equal('');
+      expect(sanitizeColor('canvas(my-canvas)')).to.equal('');
+      expect(sanitizeColor('src(https://example.com/font.woff)')).to.equal('');
 
       // Allowed safe colors and color functions
       expect(sanitizeColor('red')).to.equal('red');
