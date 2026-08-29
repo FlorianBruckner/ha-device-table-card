@@ -248,6 +248,10 @@ export class DeviceTableCardEditor extends LitElement {
         border-color: var(--primary-color, #03a9f4);
         outline: none;
       }
+      select:focus-visible {
+        outline: 2px solid var(--primary-color, #03a9f4);
+        outline-offset: 1px;
+      }
       .presets-container {
         display: flex;
         flex-wrap: wrap;
@@ -710,8 +714,8 @@ export class DeviceTableCardEditor extends LitElement {
                   ? 'background-color: var(--error-color, #e53935); color: #fff;'
                   : 'color: var(--error-color, #e53935);'
               }
-              title=${this._confirmDeleteColumnIndex === index ? `Confirm delete "${colName}" column` : `Delete "${colName}" column`}
-              aria-label=${this._confirmDeleteColumnIndex === index ? `Confirm delete "${colName}" column` : `Delete "${colName}" column`}
+              title=${this._confirmDeleteColumnIndex === index ? `Click again to confirm deleting "${colName}" column` : `Delete "${colName}" column`}
+              aria-label=${this._confirmDeleteColumnIndex === index ? `Click again to confirm deleting "${colName}" column` : `Delete "${colName}" column`}
               @click=${() => this._deleteColumn(index)}
             >
               ${
@@ -978,13 +982,13 @@ export class DeviceTableCardEditor extends LitElement {
                                     }
                                     title=${
                                       isConfirmDeleteRule
-                                        ? `Confirm delete threshold highlight rule ${hlIndex + 1} for ${colName}`
-                                        : `Delete threshold highlight rule ${hlIndex + 1} for ${colName}`
+                                        ? `Click again to confirm deleting threshold highlight rule ${hlIndex + 1} for "${colName}"`
+                                        : `Delete threshold highlight rule ${hlIndex + 1} for "${colName}"`
                                     }
                                     aria-label=${
                                       isConfirmDeleteRule
-                                        ? `Confirm delete threshold highlight rule ${hlIndex + 1} for ${colName}`
-                                        : `Delete threshold highlight rule ${hlIndex + 1} for ${colName}`
+                                        ? `Click again to confirm deleting threshold highlight rule ${hlIndex + 1} for "${colName}"`
+                                        : `Delete threshold highlight rule ${hlIndex + 1} for "${colName}"`
                                     }
                                     @click=${() => this._deleteHighlightRule(index, hlIndex)}
                                   >

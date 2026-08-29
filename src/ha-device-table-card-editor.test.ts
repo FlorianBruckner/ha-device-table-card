@@ -121,6 +121,14 @@ describe('ha-device-table-card-editor', () => {
     const colItem = el.shadowRoot?.querySelectorAll('.column-item')[0];
     expect(colItem?.classList.contains('confirm-delete')).to.be.true;
 
+    const deleteBtn = colItem?.querySelector('.column-actions .btn-danger');
+    expect(deleteBtn?.getAttribute('title')).to.equal(
+      'Click again to confirm deleting "Device Name" column',
+    );
+    expect(deleteBtn?.getAttribute('aria-label')).to.equal(
+      'Click again to confirm deleting "Device Name" column',
+    );
+
     // Second click: executes deletion
     (el as any)._deleteColumn(0);
     await el.updateComplete;
