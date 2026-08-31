@@ -233,7 +233,8 @@ export function processDevices(
             (typeof d.manufacturer === 'string' ? d.manufacturer : undefined) ===
               cached.manufacturer))
       ) {
-        if (!cached.entityStates) {
+        const cachedEntityStates = cached.entityStates;
+        if (!cachedEntityStates) {
           if (!cached.filtered && cached.deviceData) {
             result.push(cached.deviceData);
           }
@@ -241,10 +242,8 @@ export function processDevices(
         }
         let statesMatch = true;
         for (let j = 0; j < deviceEntitiesRaw.length; j++) {
-          const ent = deviceEntitiesRaw[j];
-          const entId = ent.entity_id;
-          const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
+          const entId = deviceEntitiesRaw[j].entity_id;
+          if (cachedEntityStates[entId] !== states[entId]) {
             statesMatch = false;
             break;
           }
@@ -258,8 +257,6 @@ export function processDevices(
       }
     }
 
-    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
-    const dName = typeof d.name === 'string' ? d.name : undefined;
     const dAreaId = typeof d.area_id === 'string' ? d.area_id : undefined;
     const dManufacturer = typeof d.manufacturer === 'string' ? d.manufacturer : undefined;
 
@@ -339,7 +336,8 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      const entId = ent.entity_id;
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -379,7 +377,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
@@ -412,6 +410,8 @@ export function processDevices(
 
     const lastChanged = needsLastChanged && latestIso ? Date.parse(latestIso) : null;
 
+    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
+    const dName = typeof d.name === 'string' ? d.name : undefined;
     const areaName =
       dAreaId && typeof areaLookup[dAreaId] === 'string'
         ? areaLookup[dAreaId]
