@@ -608,8 +608,10 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           defaultContent: '-',
           className: 'cell-device',
           createdCell: (td: HTMLElement, _cellData: any, rowData: any) => {
+            const label = `Navigate to ${rowData.name} details`;
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            td.title = label;
+            td.setAttribute('aria-label', label);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           },
@@ -689,13 +691,17 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
                   friendlyName = val;
                 }
               }
-              td.title = `View ${friendlyName || stateObj.entity_id} details`;
+              const label = `View ${friendlyName || stateObj.entity_id} details`;
+              td.title = label;
+              td.setAttribute('aria-label', label);
               td.tabIndex = 0;
               td.setAttribute('role', 'button');
             }
           } else if (col.type === 'device') {
+            const label = `Navigate to ${rowData.name} details`;
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            td.title = label;
+            td.setAttribute('aria-label', label);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           } else if (col.type === 'meta' && col.prop === 'last_changed') {
