@@ -247,7 +247,7 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
 
             const entitiesByDevice = new Map<string, any[]>();
             for (const ent of entitiesArr) {
-              if (ent && ent.device_id) {
+              if (ent && typeof ent.device_id === 'string' && typeof ent.entity_id === 'string') {
                 let list = entitiesByDevice.get(ent.device_id);
                 if (list === undefined) {
                   list = [];
