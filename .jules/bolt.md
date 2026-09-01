@@ -2,6 +2,10 @@
 **Learning:** HTML escaping in hot-path column cell renderers can become a major bottleneck during table redraws. Standard string escaping libraries perform extensive regex testing and string allocation even on totally safe strings and numeric values. By implementing a custom `fastEscape` helper that directly casts numbers and booleans (preserving `0` and `false` values) and uses a fast regex check (`/[&<>"']/`) to bypass the full escaping library call for safe values, we completely avoid expensive regular expression replacements and redundant allocations on the hot path of DataTable cell, header, and tooltip rendering passes.
 **Action:** Implement a fast-path HTML escaping check using a quick character class test on safe values to skip library/regex overhead in cell renderers.
 
+## 2026-08-03 - [Hoisting Nested Cache Object References in Validation Loops]
+**Learning:** During cache verification in high-frequency device state processing, referencing `cached.entityStates[entId]` repeatedly inside the inner entity loop causes redundant object property lookups on `cached`. Hoisting `cached.entityStates` to a local `cachedStates` variable before the entity iteration loop eliminates property lookups on every entity pass.
+**Action:** Always hoist nested object/cache references outside inner iteration loops.
+
 ## 2026-08-02 - [Lazy Metadata Extraction on Memoized Cache Verification]
 **Learning:** When checking object cache validity in high-frequency loops (like `processDevices` in `src/data-processor.ts`), pre-extracting metadata properties (`d.name_by_user`, `d.name`, `d.area_id`, `d.manufacturer`) before evaluating the cache condition creates redundant property lookups and type checks on every hot hit. By deferring property extractions until after the object reference check (`d === cached.deviceRef`) fails or cache misses occur, short-circuit evaluation completely bypasses property extractions on hot memoized passes.
 **Action:** Always place fast reference equality checks (`d === cached.ref`) at the beginning of cache verification conditions to short-circuit property extractions.

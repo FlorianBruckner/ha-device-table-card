@@ -215,6 +215,9 @@ export function processDevices(
     if (!deviceId) continue;
 
     const deviceEntitiesRaw = entitiesByDevice.get(deviceId);
+    if (!deviceEntitiesRaw || deviceEntitiesRaw.length === 0) {
+      continue;
+    }
 
     // Performance Optimization: Fine-grained, state-reference based memoization for individual devices.
     // If device properties, area lookup context, entity registry arrays, and state objects remain unchanged,
@@ -240,11 +243,12 @@ export function processDevices(
           continue;
         }
         let statesMatch = true;
+        // Performance Optimization: Hoist cached.entityStates reference outside loop to avoid property re-lookups.
+        const cachedStates = cached.entityStates;
         for (let j = 0; j < deviceEntitiesRaw.length; j++) {
           const ent = deviceEntitiesRaw[j];
           const entId = ent.entity_id;
-          const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
+          if (cachedStates[entId] !== states[entId]) {
             statesMatch = false;
             break;
           }
@@ -258,8 +262,6 @@ export function processDevices(
       }
     }
 
-    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
-    const dName = typeof d.name === 'string' ? d.name : undefined;
     const dAreaId = typeof d.area_id === 'string' ? d.area_id : undefined;
     const dManufacturer = typeof d.manufacturer === 'string' ? d.manufacturer : undefined;
 
@@ -301,10 +303,6 @@ export function processDevices(
       }
     }
 
-    if (!deviceEntitiesRaw || deviceEntitiesRaw.length === 0) {
-      continue;
-    }
-
     const firstEnt = deviceEntitiesRaw[0];
     const entPlatform =
       firstEnt && typeof firstEnt === 'object' && typeof firstEnt.platform === 'string'
@@ -339,7 +337,8 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      const entId = ent.entity_id;
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -379,7 +378,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
@@ -418,6 +417,10 @@ export function processDevices(
         : dAreaId || 'No Area';
     const manufacturer = dManufacturer || 'Unknown';
     const integration = entPlatform || 'Unknown';
+
+    // Performance Optimization: Defer d.name_by_user and d.name extractions until deviceData construction.
+    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
+    const dName = typeof d.name === 'string' ? d.name : undefined;
 
     const deviceData: DeviceData = {
       id: deviceId,
