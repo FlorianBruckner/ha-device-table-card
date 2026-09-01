@@ -173,6 +173,8 @@ describe('Security Vulnerabilities', () => {
       expect(sanitizeColor('element(#myid)')).to.equal('');
       expect(sanitizeColor('paint(my-painter)')).to.equal('');
       expect(sanitizeColor('cross-fade(20% url("a.png"), url("b.png"))')).to.equal('');
+      expect(sanitizeColor('canvas(my-canvas)')).to.equal('');
+      expect(sanitizeColor('src(my-font.woff2)')).to.equal('');
 
       // Allowed safe colors and color functions
       expect(sanitizeColor('red')).to.equal('red');
@@ -597,6 +599,66 @@ describe('Security Vulnerabilities', () => {
       expect((el as any)._devices).to.deep.equal([]);
       expect((el as any)._entities).to.deep.equal([]);
       expect((el as any)._areas).to.deep.equal([]);
+    });
+
+    it('should handle malformed entity registry records with non-string entity_id or device_id without crashing', async () => {
+      const mockHass = {
+        states: {
+          'sensor.valid': {
+            entity_id: 'sensor.valid',
+            state: '10',
+            attributes: { device_class: 'battery' },
+            last_updated: new Date().toISOString(),
+          },
+        },
+        callWS: async (msg: any) => {
+          if (msg.type === 'config/device_registry/list') return [{ id: 'dev1', name: 'Device 1' }];
+          if (msg.type === 'config/entity_registry/list')
+            return [
+              { entity_id: 'sensor.valid', device_id: 'dev1' },
+              { entity_id: null, device_id: 'dev1' }, // malformed null entity_id
+              { entity_id: 12345, device_id: 'dev1' }, // malformed numeric entity_id
+              { entity_id: 'sensor.bad_device', device_id: {} }, // malformed device_id object
+            ];
+          if (msg.type === 'config/area_registry/list') return [];
+          return [];
+        },
+        connection: {
+          subscribeEvents: () => Promise.resolve(() => {}),
+        },
+      };
+
+      const config = {
+        type: 'custom:ha-device-table-card',
+        columns: [
+          {
+            type: 'entity',
+            device_class: 'battery',
+            label: 'Battery',
+          },
+        ],
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+      el.setConfig(config as any);
+      await el.updateComplete;
+
+      let threw = false;
+      try {
+        await (el as any)._fetchRegistries(true);
+        await el.updateComplete;
+      } catch {
+        threw = true;
+      }
+      expect(threw).to.be.false;
+
+      // Verify the card still renders valid entity data properly
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const span = el.shadowRoot?.querySelector('tbody td.cell-entity') as HTMLElement;
+      expect(span).to.exist;
+      expect(span.textContent?.trim()).to.equal('10');
     });
 
     it('should enforce 1000 character limits on all configuration string parameters', async () => {
