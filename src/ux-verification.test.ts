@@ -55,12 +55,15 @@ describe('ha-device-table-card UX', () => {
 
     // Column 0: Device Name
     expect(cells[0].title).to.equal('Navigate to Device 1 details');
+    expect(cells[0].getAttribute('aria-label')).to.equal('Navigate to Device 1 details');
 
     // Column 1: Battery Entity
     expect(cells[1].title).to.equal('View sensor.battery details');
+    expect(cells[1].getAttribute('aria-label')).to.equal('View sensor.battery details');
 
     // Column 2: Last Seen Meta
     expect(cells[2].title).to.contain('Last updated: ');
+    expect(cells[2].getAttribute('aria-label')).to.contain('Last updated: ');
 
     // Verify headers have descriptive title attribute matching their text and sorting state as well as aria-sort
     const headers = el.shadowRoot?.querySelectorAll('table.dataTable thead th');
@@ -100,6 +103,9 @@ describe('ha-device-table-card UX', () => {
     );
     expect(lengthSelect).to.exist;
     expect(lengthSelect?.getAttribute('aria-label')).to.equal('Items per page');
+    expect(lengthSelect?.getAttribute('title')).to.equal(
+      'Select number of devices to display per page',
+    );
   });
 
   it('has correct domain-specific language for empty states', async () => {
