@@ -216,45 +216,49 @@ export function processDevices(
 
     const deviceEntitiesRaw = entitiesByDevice.get(deviceId);
 
+    // Performance Optimization: Early short-circuit for devices with no entities.
+    // Devices without registered entities can never match entity/meta/anchor filters or display data.
+    if (!deviceEntitiesRaw || deviceEntitiesRaw.length === 0) {
+      continue;
+    }
+
     // Performance Optimization: Fine-grained, state-reference based memoization for individual devices.
     // If device properties, area lookup context, entity registry arrays, and state objects remain unchanged,
     // we bypass all processing, calculations, filtering, and allocations for this device.
-    if (deviceEntitiesRaw) {
-      const cached = deviceCache.get(deviceId);
-      if (
-        cached &&
-        areaLookup === cached.areaLookupRef &&
-        deviceEntitiesRaw === cached.entitiesRawRef &&
-        (d === cached.deviceRef ||
-          ((typeof d.name_by_user === 'string' ? d.name_by_user : undefined) ===
-            cached.nameByUser &&
-            (typeof d.name === 'string' ? d.name : undefined) === cached.name &&
-            (typeof d.area_id === 'string' ? d.area_id : undefined) === cached.areaId &&
-            (typeof d.manufacturer === 'string' ? d.manufacturer : undefined) ===
-              cached.manufacturer))
-      ) {
-        if (!cached.entityStates) {
-          if (!cached.filtered && cached.deviceData) {
-            result.push(cached.deviceData);
-          }
-          continue;
+    const cached = deviceCache.get(deviceId);
+    if (
+      cached &&
+      areaLookup === cached.areaLookupRef &&
+      deviceEntitiesRaw === cached.entitiesRawRef &&
+      (d === cached.deviceRef ||
+        ((typeof d.name_by_user === 'string' ? d.name_by_user : undefined) === cached.nameByUser &&
+          (typeof d.name === 'string' ? d.name : undefined) === cached.name &&
+          (typeof d.area_id === 'string' ? d.area_id : undefined) === cached.areaId &&
+          (typeof d.manufacturer === 'string' ? d.manufacturer : undefined) ===
+            cached.manufacturer))
+    ) {
+      if (!cached.entityStates) {
+        if (!cached.filtered && cached.deviceData) {
+          result.push(cached.deviceData);
         }
-        let statesMatch = true;
-        for (let j = 0; j < deviceEntitiesRaw.length; j++) {
-          const ent = deviceEntitiesRaw[j];
-          const entId = ent.entity_id;
-          const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
-            statesMatch = false;
-            break;
-          }
+        continue;
+      }
+      const cachedEntityStates = cached.entityStates;
+      let statesMatch = true;
+      for (let j = 0; j < deviceEntitiesRaw.length; j++) {
+        const ent = deviceEntitiesRaw[j];
+        const entId = ent.entity_id;
+        const currentState = states[entId];
+        if (cachedEntityStates[entId] !== currentState) {
+          statesMatch = false;
+          break;
         }
-        if (statesMatch) {
-          if (!cached.filtered && cached.deviceData) {
-            result.push(cached.deviceData);
-          }
-          continue;
+      }
+      if (statesMatch) {
+        if (!cached.filtered && cached.deviceData) {
+          result.push(cached.deviceData);
         }
+        continue;
       }
     }
 
@@ -299,10 +303,6 @@ export function processDevices(
         );
         continue;
       }
-    }
-
-    if (!deviceEntitiesRaw || deviceEntitiesRaw.length === 0) {
-      continue;
     }
 
     const firstEnt = deviceEntitiesRaw[0];
