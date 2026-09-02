@@ -1,3 +1,7 @@
+## 2026-08-03 - [Early Short-Circuit for Entity-less Devices]
+**Learning:** Devices without any registered entities in Home Assistant (`!deviceEntitiesRaw || deviceEntitiesRaw.length === 0`) can never match entity columns, meta last_changed columns, or anchor entity filters. By evaluating `if (!deviceEntitiesRaw || deviceEntitiesRaw.length === 0)` immediately after fetching device entities in `processDevices`, we bypass metadata extractions (`name_by_user`, `name`, `area_id`, `manufacturer`), map cache lookups, and filter evaluations for all entity-less devices in the system.
+**Action:** Always short-circuit processing for devices with no registered child entities at the top of device iteration loops.
+
 ## 2026-08-01 - [Fast-Path HTML Escaping for Hot Cell Rendering Paths]
 **Learning:** HTML escaping in hot-path column cell renderers can become a major bottleneck during table redraws. Standard string escaping libraries perform extensive regex testing and string allocation even on totally safe strings and numeric values. By implementing a custom `fastEscape` helper that directly casts numbers and booleans (preserving `0` and `false` values) and uses a fast regex check (`/[&<>"']/`) to bypass the full escaping library call for safe values, we completely avoid expensive regular expression replacements and redundant allocations on the hot path of DataTable cell, header, and tooltip rendering passes.
 **Action:** Implement a fast-path HTML escaping check using a quick character class test on safe values to skip library/regex overhead in cell renderers.
