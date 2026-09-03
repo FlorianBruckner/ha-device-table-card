@@ -240,11 +240,14 @@ export function processDevices(
           continue;
         }
         let statesMatch = true;
+        // Performance Optimization: Hoist cachedEntityStates local reference to eliminate repeated property access on `cached`
+        const cachedEntityStates = cached.entityStates;
         for (let j = 0; j < deviceEntitiesRaw.length; j++) {
           const ent = deviceEntitiesRaw[j];
-          const entId = ent.entity_id;
-          const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
+          // Performance Optimization: Extract entId once and type-guard to prevent unhandled errors or invalid lookups
+          const entId = ent ? ent.entity_id : undefined;
+          if (typeof entId !== 'string') continue;
+          if (cachedEntityStates[entId] !== states[entId]) {
             statesMatch = false;
             break;
           }
@@ -258,9 +261,6 @@ export function processDevices(
       }
     }
 
-    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
-    const dName = typeof d.name === 'string' ? d.name : undefined;
-    const dAreaId = typeof d.area_id === 'string' ? d.area_id : undefined;
     const dManufacturer = typeof d.manufacturer === 'string' ? d.manufacturer : undefined;
 
     // 1. Manufacturer filter
@@ -278,6 +278,9 @@ export function processDevices(
       );
       continue;
     }
+
+    // Performance Optimization: Defer dAreaId extraction until after manufacturer filter
+    const dAreaId = typeof d.area_id === 'string' ? d.area_id : undefined;
 
     // 2. Area filter
     if (filter.area) {
@@ -339,7 +342,12 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      if (!ent || typeof ent !== 'object') continue;
+      // Performance Optimization: Extract entId once at loop start to avoid repeated property access
+      const entId = ent.entity_id;
+      if (typeof entId !== 'string') continue;
+
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -355,7 +363,7 @@ export function processDevices(
             dClass = val;
           }
         }
-        if (dClass === undefined && ent && typeof ent === 'object') {
+        if (dClass === undefined) {
           const val = ent.device_class;
           if (typeof val === 'string') {
             dClass = val;
@@ -379,7 +387,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
@@ -418,6 +426,10 @@ export function processDevices(
         : dAreaId || 'No Area';
     const manufacturer = dManufacturer || 'Unknown';
     const integration = entPlatform || 'Unknown';
+
+    // Performance Optimization: Defer device name extractions until after all filter & validity checks pass
+    const dNameByUser = typeof d.name_by_user === 'string' ? d.name_by_user : undefined;
+    const dName = typeof d.name === 'string' ? d.name : undefined;
 
     const deviceData: DeviceData = {
       id: deviceId,
