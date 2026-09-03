@@ -565,6 +565,55 @@ describe('Security Vulnerabilities', () => {
       expect(cols[0].title).to.equal('Device');
     });
 
+    it('should handle malformed entities with non-string entity_id or device_id parameters safely', async () => {
+      const mockHass = {
+        states: {
+          'sensor.valid': {
+            entity_id: 'sensor.valid',
+            state: '100',
+            attributes: { device_class: 'battery' },
+            last_updated: new Date().toISOString(),
+          },
+        },
+        callWS: async (msg: any) => {
+          if (msg.type === 'config/device_registry/list') return [{ id: 'dev1', name: 'Device 1' }];
+          if (msg.type === 'config/entity_registry/list')
+            return [
+              { entity_id: 12345, device_id: 'dev1' }, // Malformed non-string entity_id
+              { entity_id: 'sensor.bad_dev', device_id: { invalid: true } }, // Malformed non-string device_id
+              { entity_id: 'sensor.valid', device_id: 'dev1' }, // Valid entity
+            ];
+          if (msg.type === 'config/area_registry/list') return [];
+          return [];
+        },
+        connection: {
+          subscribeEvents: () => Promise.resolve(() => {}),
+        },
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+
+      el.setConfig({
+        type: 'custom:ha-device-table-card',
+        columns: [{ type: 'entity', device_class: 'battery', label: 'Battery' }],
+      });
+      await el.updateComplete;
+
+      let threw = false;
+      try {
+        await (el as any)._fetchRegistries(true);
+      } catch {
+        threw = true;
+      }
+      expect(threw).to.be.false;
+
+      const entitiesByDev = (el as any)._entitiesByDevice as Map<string, any[]>;
+      expect(entitiesByDev.get('dev1')?.length).to.equal(1);
+      expect(entitiesByDev.get('dev1')?.[0].entity_id).to.equal('sensor.valid');
+    });
+
     it('should handle non-array WebSocket registry payloads gracefully without throwing', async () => {
       const mockHass = {
         states: {},

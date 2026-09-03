@@ -51,7 +51,8 @@ function cacheDeviceEvaluation(
     entityStates = Object.create(null);
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const entId = ent.entity_id;
+      const entId = ent && typeof ent.entity_id === 'string' ? ent.entity_id : undefined;
+      if (!entId) continue;
       entityStates![entId] = states[entId];
     }
   }
@@ -242,7 +243,8 @@ export function processDevices(
         let statesMatch = true;
         for (let j = 0; j < deviceEntitiesRaw.length; j++) {
           const ent = deviceEntitiesRaw[j];
-          const entId = ent.entity_id;
+          const entId = ent && typeof ent.entity_id === 'string' ? ent.entity_id : undefined;
+          if (!entId) continue;
           const currentState = states[entId];
           if (cached.entityStates[entId] !== currentState) {
             statesMatch = false;
@@ -339,6 +341,7 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
+      if (!ent || typeof ent.entity_id !== 'string') continue;
       const stateObj = states[ent.entity_id];
       if (!stateObj) continue;
 
