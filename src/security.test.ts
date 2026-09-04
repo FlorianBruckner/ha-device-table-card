@@ -173,9 +173,12 @@ describe('Security Vulnerabilities', () => {
       expect(sanitizeColor('element(#myid)')).to.equal('');
       expect(sanitizeColor('paint(my-painter)')).to.equal('');
       expect(sanitizeColor('cross-fade(20% url("a.png"), url("b.png"))')).to.equal('');
+      expect(sanitizeColor('canvas(mycanvas)')).to.equal('');
+      expect(sanitizeColor('src(a.png)')).to.equal('');
 
       // Allowed safe colors and color functions
       expect(sanitizeColor('red')).to.equal('red');
+      expect(sanitizeColor('burlywood')).to.equal('burlywood');
       expect(sanitizeColor('#ff0000')).to.equal('#ff0000');
       expect(sanitizeColor('rgb(255, 0, 0)')).to.equal('rgb(255, 0, 0)');
       expect(sanitizeColor('rgba(255, 0, 0, 0.5)')).to.equal('rgba(255, 0, 0, 0.5)');
