@@ -535,7 +535,7 @@ export class DeviceTableCardEditor extends LitElement {
               ? html`
                   <div id="columns-section-content" class="section-content">
                     <!-- Presets -->
-                    <div>
+                    <div role="group" aria-label="Quick column presets">
                       <p style="margin-bottom: 4px; font-weight: bold;">Quick Presets:</p>
                       <div class="presets-container">
                         <div
@@ -769,6 +769,8 @@ export class DeviceTableCardEditor extends LitElement {
                     <select
                       id="select-type-${index}"
                       .value=${col.type}
+                      title="Column type for ${colName}"
+                      aria-label="Column type for ${colName}"
                       @change=${(e: any) => this._updateColumnProperty(index, 'type', e.target.value)}
                     >
                       <option value="device">Device Property</option>
@@ -802,6 +804,8 @@ export class DeviceTableCardEditor extends LitElement {
                             <select
                               id="select-prop-${index}"
                               .value=${col.prop || 'name'}
+                              title="Device property for ${colName}"
+                              aria-label="Device property for ${colName}"
                               @change=${(e: any) =>
                                 this._updateColumnProperty(index, 'prop', e.target.value)}
                             >
@@ -826,6 +830,8 @@ export class DeviceTableCardEditor extends LitElement {
                             <select
                               id="select-prop-${index}"
                               .value=${col.prop || 'last_changed'}
+                              title="Meta property for ${colName}"
+                              aria-label="Meta property for ${colName}"
                               @change=${(e: any) =>
                                 this._updateColumnProperty(index, 'prop', e.target.value)}
                             >
@@ -966,6 +972,7 @@ export class DeviceTableCardEditor extends LitElement {
                                   <div
                                     class="color-preview-swatch"
                                     style="background-color: ${sanitizeColor(hl.color || 'transparent')};"
+                                    role="img"
                                     title="Color preview: ${hl.color || 'transparent'}"
                                     aria-label="Color preview: ${hl.color || 'transparent'}"
                                   ></div>
