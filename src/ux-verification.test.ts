@@ -61,6 +61,7 @@ describe('ha-device-table-card UX', () => {
 
     // Column 2: Last Seen Meta
     expect(cells[2].title).to.contain('Last updated: ');
+    expect(cells[2].getAttribute('aria-label')).to.contain('Last updated: ');
 
     // Verify headers have descriptive title attribute matching their text and sorting state as well as aria-sort
     const headers = el.shadowRoot?.querySelectorAll('table.dataTable thead th');
