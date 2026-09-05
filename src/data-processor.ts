@@ -60,6 +60,10 @@ function cacheDeviceEvaluation(
   const areaId = typeof d?.area_id === 'string' ? d.area_id : undefined;
   const manufacturer = typeof d?.manufacturer === 'string' ? d.manufacturer : undefined;
 
+  if (deviceCache.size >= 2000) {
+    deviceCache.clear();
+  }
+
   deviceCache.set(deviceId, {
     filtered,
     deviceData,
@@ -233,7 +237,8 @@ export function processDevices(
             (typeof d.manufacturer === 'string' ? d.manufacturer : undefined) ===
               cached.manufacturer))
       ) {
-        if (!cached.entityStates) {
+        const cachedStates = cached.entityStates;
+        if (!cachedStates) {
           if (!cached.filtered && cached.deviceData) {
             result.push(cached.deviceData);
           }
@@ -244,7 +249,7 @@ export function processDevices(
           const ent = deviceEntitiesRaw[j];
           const entId = ent.entity_id;
           const currentState = states[entId];
-          if (cached.entityStates[entId] !== currentState) {
+          if (cachedStates[entId] !== currentState) {
             statesMatch = false;
             break;
           }
@@ -339,7 +344,8 @@ export function processDevices(
 
     for (let j = 0; j < deviceEntitiesRaw.length; j++) {
       const ent = deviceEntitiesRaw[j];
-      const stateObj = states[ent.entity_id];
+      const entId = ent.entity_id;
+      const stateObj = states[entId];
       if (!stateObj) continue;
 
       hasValidEntities = true;
@@ -379,7 +385,7 @@ export function processDevices(
           const m = suffixCols[k];
           const key = m.key;
           if (entitiesBySuffix[key] !== undefined) continue;
-          if (ent.entity_id.endsWith(m.suffix)) {
+          if (typeof entId === 'string' && entId.endsWith(m.suffix)) {
             entitiesBySuffix[key] = stateObj;
             matchedSuffixesCount++;
           }
