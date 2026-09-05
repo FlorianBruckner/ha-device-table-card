@@ -433,7 +433,8 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           infoEmpty: 'Showing 0 to 0 of 0 devices',
           infoFiltered: '(filtered from _MAX_ total devices)',
           lengthMenu: 'Show _MENU_ devices',
-          zeroRecords: 'No matching devices found',
+          zeroRecords:
+            'No matching devices found (<span class="dt-empty-clear" role="button" tabindex="0">Clear search</span>)',
           emptyTable: 'No devices available',
         },
         drawCallback: () => {
@@ -559,9 +560,33 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
       });
 
       if (!(tableElement as any).__listenersAttached) {
+        const clearSearchAction = () => {
+          const searchInput = this.renderRoot.querySelector(
+            '.dt-search input, .dataTables_filter input',
+          ) as HTMLInputElement | null;
+          if (searchInput) {
+            searchInput.value = '';
+            const clearBtn = this.renderRoot.querySelector(
+              '.dt-search-clear',
+            ) as HTMLElement | null;
+            if (clearBtn) {
+              clearBtn.style.display = 'none';
+            }
+            if (this._dataTable) {
+              this._dataTable.search('').draw();
+            }
+            searchInput.focus();
+          }
+        };
+
         tableElement.addEventListener('keydown', (e: KeyboardEvent) => {
+          const target = e.target as HTMLElement;
           if (e.key === 'Enter' || e.key === ' ') {
-            const target = e.target as HTMLElement;
+            if (target && target.classList.contains('dt-empty-clear')) {
+              e.preventDefault();
+              clearSearchAction();
+              return;
+            }
             if (
               target.tagName === 'TD' &&
               (target.classList.contains('cell-entity') || target.classList.contains('cell-device'))
@@ -574,6 +599,12 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
 
         tableElement.addEventListener('click', (e: Event) => {
           const target = e.target as HTMLElement;
+          if (target && target.classList.contains('dt-empty-clear')) {
+            e.preventDefault();
+            clearSearchAction();
+            return;
+          }
+
           const cell = target.closest('td');
           if (!cell) return;
 

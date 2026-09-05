@@ -229,6 +229,47 @@ describe('ha-device-table-card UX', () => {
     expect(el.shadowRoot?.activeElement).to.not.equal(searchInput);
   });
 
+  it('allows clearing search via interactive link in zeroRecords empty state', async () => {
+    const config: DeviceTableCardConfig = {
+      type: 'custom:ha-device-table-card',
+      title: 'UX Test',
+      columns: [{ type: 'device', prop: 'name', label: 'Device' }],
+    };
+
+    const el = await fixture<DeviceTableCard>(html`
+      <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+    `);
+    el.setConfig(config);
+    await el.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const searchInput = el.shadowRoot?.querySelector(
+      '.dt-search input, .dataTables_filter input',
+    ) as HTMLInputElement;
+    expect(searchInput).to.exist;
+
+    // Search for non-existent device
+    searchInput.value = 'NonExistentDevice123';
+    searchInput.dispatchEvent(new Event('input'));
+    (el as any)._dataTable.search('NonExistentDevice123').draw();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    const emptyCell = el.shadowRoot?.querySelector('.dt-empty');
+    expect(emptyCell).to.exist;
+
+    const emptyClearLink = emptyCell?.querySelector('.dt-empty-clear') as HTMLElement;
+    expect(emptyClearLink).to.exist;
+    expect(emptyClearLink.getAttribute('role')).to.equal('button');
+    expect(emptyClearLink.tabIndex).to.equal(0);
+
+    // Click empty clear link
+    emptyClearLink.click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(searchInput.value).to.equal('');
+    expect(el.shadowRoot?.activeElement).to.equal(searchInput);
+  });
+
   it('focuses search input when / keyboard shortcut is pressed while hovering', async () => {
     const config: DeviceTableCardConfig = {
       type: 'custom:ha-device-table-card',
