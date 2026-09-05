@@ -240,14 +240,19 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
 
             const areaLookup: Record<string, string> = Object.create(null);
             for (const area of areasArr) {
-              if (area && area.area_id) {
-                areaLookup[area.area_id] = area.name;
+              if (area && typeof area === 'object' && typeof area.area_id === 'string') {
+                areaLookup[area.area_id] = typeof area.name === 'string' ? area.name : area.area_id;
               }
             }
 
             const entitiesByDevice = new Map<string, any[]>();
             for (const ent of entitiesArr) {
-              if (ent && ent.device_id) {
+              if (
+                ent &&
+                typeof ent === 'object' &&
+                typeof ent.device_id === 'string' &&
+                typeof ent.entity_id === 'string'
+              ) {
                 let list = entitiesByDevice.get(ent.device_id);
                 if (list === undefined) {
                   list = [];
