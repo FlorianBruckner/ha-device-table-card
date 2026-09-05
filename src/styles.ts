@@ -218,6 +218,20 @@ export const styles = css`
     outline: 2px solid var(--primary-color);
   }
 
+  .dt-empty-clear {
+    color: var(--primary-color, #03a9f4);
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 6px;
+    outline: none;
+  }
+
+  .dt-empty-clear:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
   /* Hide the WebKit-native search cancel button to prevent duplicate close icons */
   .dt-search input[type='search']::-webkit-search-cancel-button,
   .dataTables_wrapper .dataTables_filter input[type='search']::-webkit-search-cancel-button {
