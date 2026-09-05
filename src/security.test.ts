@@ -599,6 +599,63 @@ describe('Security Vulnerabilities', () => {
       expect((el as any)._areas).to.deep.equal([]);
     });
 
+    it('should handle malformed entity and area registry entries with non-string IDs without crashing', async () => {
+      const mockHass = {
+        states: {
+          'sensor.valid': {
+            entity_id: 'sensor.valid',
+            state: '100',
+            attributes: { device_class: 'battery' },
+            last_updated: new Date().toISOString(),
+          },
+        },
+        callWS: async (msg: any) => {
+          if (msg.type === 'config/device_registry/list') {
+            return [{ id: 'dev1', name: 'Device 1' }];
+          }
+          if (msg.type === 'config/entity_registry/list') {
+            return [
+              null,
+              undefined,
+              123,
+              { entity_id: null, device_id: 'dev1' },
+              { entity_id: 'sensor.bad_device', device_id: 456 },
+              { entity_id: 'sensor.valid', device_id: 'dev1' },
+            ];
+          }
+          if (msg.type === 'config/area_registry/list') {
+            return [null, { area_id: 123 }, { area_id: 'living_room', name: 'Living Room' }];
+          }
+          return [];
+        },
+        connection: {
+          subscribeEvents: () => Promise.resolve(() => {}),
+        },
+      };
+
+      const el = await fixture<DeviceTableCard>(html`
+        <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+      `);
+
+      el.setConfig({
+        type: 'custom:ha-device-table-card',
+        columns: [{ type: 'entity', device_class: 'battery', label: 'Battery' }],
+      });
+      await el.updateComplete;
+
+      await (el as any)._fetchRegistries(true);
+      await el.updateComplete;
+
+      const entitiesByDevice = (el as any)._entitiesByDevice;
+      expect(entitiesByDevice.has('dev1')).to.be.true;
+      expect(entitiesByDevice.get('dev1').length).to.equal(1);
+      expect(entitiesByDevice.get('dev1')[0].entity_id).to.equal('sensor.valid');
+
+      const areaLookup = (el as any)._areaLookup;
+      expect(areaLookup.living_room).to.equal('Living Room');
+      expect((areaLookup as any)[123]).to.be.undefined;
+    });
+
     it('should enforce 1000 character limits on all configuration string parameters', async () => {
       const el = await fixture<DeviceTableCard>(html`
         <ha-device-table-card></ha-device-table-card>
