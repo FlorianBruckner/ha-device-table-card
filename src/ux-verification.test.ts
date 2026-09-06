@@ -159,6 +159,27 @@ describe('ha-device-table-card UX', () => {
     expect(cells[1].getAttribute('role')).to.equal('button');
   });
 
+  it('sets aria-label on fallback table cells when no columns configuration is defined', async () => {
+    const fallbackConfig: DeviceTableCardConfig = {
+      type: 'custom:ha-device-table-card',
+      title: 'Fallback Table Test',
+    };
+
+    const el = await fixture<DeviceTableCard>(html`
+      <ha-device-table-card .hass=${mockHass}></ha-device-table-card>
+    `);
+    el.setConfig(fallbackConfig);
+    await el.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const rows = el.shadowRoot?.querySelectorAll('tbody tr');
+    expect(rows?.length).to.be.greaterThan(0);
+
+    const cells = rows![0].querySelectorAll('td');
+    expect(cells[0].getAttribute('aria-label')).to.equal('Navigate to Device 1 details');
+    expect(cells[1].getAttribute('aria-label')).to.equal('Navigate to Device 1 details');
+  });
+
   it('shows tooltips for threshold highlights', async () => {
     const config: DeviceTableCardConfig = {
       type: 'custom:ha-device-table-card',
