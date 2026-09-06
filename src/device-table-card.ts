@@ -609,7 +609,9 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           className: 'cell-device',
           createdCell: (td: HTMLElement, _cellData: any, rowData: any) => {
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            const titleMsg = `Navigate to ${rowData.name} details`;
+            td.title = titleMsg;
+            td.setAttribute('aria-label', titleMsg);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           },
@@ -622,7 +624,9 @@ export class DeviceTableCard extends LitElement implements LovelaceCard {
           className: 'cell-device',
           createdCell: (td: HTMLElement, _cellData: any, rowData: any) => {
             td.setAttribute('data-device-id', rowData.id);
-            td.title = `Navigate to ${rowData.name} details`;
+            const titleMsg = `Navigate to ${rowData.name} details`;
+            td.title = titleMsg;
+            td.setAttribute('aria-label', titleMsg);
             td.tabIndex = 0;
             td.setAttribute('role', 'button');
           },
